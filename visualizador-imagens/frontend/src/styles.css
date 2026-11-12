@@ -1,0 +1,39 @@
+:root { --bg:#f4f4f5; --fg:#18181b; --card:#fff; --line:#d4d4d8; --acc:#e11d48; color-scheme: light dark; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#111113; --fg:#f4f4f5; --card:#1c1c1f; --line:#3f3f46; }
+}
+* { box-sizing: border-box; }
+html, body, #root { height: 100%; margin: 0; }
+body { background: var(--bg); color: var(--fg); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+button { font: inherit; color: inherit; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px; cursor: pointer; }
+button:hover { border-color: var(--acc); }
+button:disabled { opacity: .5; cursor: default; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.aviso { position: fixed; top: 0; left: 0; right: 0; z-index: 30; background: #7f1d1d; color: #fff; padding: 8px 14px; display: flex; gap: 10px; align-items: center; justify-content: center; }
+.aviso button { padding: 4px 10px; background: #991b1b; border-color: #fca5a5; color: #fff; }
+
+.setup { max-width: 640px; margin: 0 auto; padding: 24px; display: flex; flex-direction: column; gap: 12px; }
+.setup textarea { width: 100%; height: 220px; background: var(--card); color: var(--fg); border: 1px solid var(--line); border-radius: 8px; padding: 10px; font: inherit; resize: vertical; }
+
+.viewer { position: relative; height: 100%; background: #000; color: #fff; display: flex; flex-direction: column; }
+.stage { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; touch-action: none; overflow: hidden; }
+.stage img { max-width: 100%; max-height: 100%; object-fit: contain; transform-origin: center; user-select: none; -webkit-user-drag: none; }
+.erro-img { color: #fca5a5; text-align: center; padding: 20px; }
+
+.hud { display: flex; gap: 8px; justify-content: center; align-items: center; padding: 10px; background: #0009; flex-wrap: wrap; }
+.hud button { background: #27272a; border-color: #52525b; color: #fff; }
+.hud button.fav { color: var(--acc); }
+.contador { min-width: 70px; text-align: center; }
+.viewer.locked .hud > :not(.btn-lock) { display: none; }
+.viewer.locked .hud { position: absolute; right: 0; bottom: 0; background: none; padding: 12px; opacity: .25; }
+.viewer.locked .hud:hover { opacity: 1; }
+.viewer.locked.idle, .viewer.locked.idle * { cursor: none !important; }
+
+.galeria { position: absolute; inset: 0; z-index: 10; background: var(--bg); color: var(--fg); overflow: auto; padding: 16px; }
+.grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; margin-top: 12px; }
+.item { position: relative; aspect-ratio: 1; background: var(--card); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.item img { width: 100%; height: 100%; object-fit: cover; cursor: pointer; }
+.item button { position: absolute; top: 4px; right: 4px; padding: 2px 8px; }
+
+.voltar { position: absolute; inset: 0; z-index: 20; background: #000d; display: flex; align-items: center; justify-content: center; text-align: center; cursor: pointer; }

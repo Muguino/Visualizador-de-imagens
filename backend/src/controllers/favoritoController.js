@@ -3,6 +3,7 @@ const prisma = require("../prisma");
 const MAX_URL = 2000; // índice único do PostgreSQL tem limite de tamanho por linha
 const MAX_LOTE = 1000;
 const MAX_ID = 2147483647; // limite do tipo INT
+const MAX_ORDEM = 3000;
 
 function urlValida(valor) {
   if (typeof valor !== "string") return false;
@@ -21,9 +22,15 @@ function extrairUrls(body) {
   return [...new Set(urls.filter(urlValida).map((u) => u.trim()))].slice(0, MAX_LOTE);
 }
 
+// Próxima posição livre no fim da ordem personalizada ("Minha ordem").
+async function proximaPosicao() {
+  const { _max } = await prisma.favorito.aggregate({ _max: { posicao: true } });
+  return (_max.posicao ?? 0) + 1;
+}
+
 async function listar(req, res, next) {
   try {
-    res.json(await prisma.favorito.findMany({ orderBy: { id: "asc" } }));
+    res.json(await prisma.favorito.findMany({ orderBy: [{ posicao: "asc" }, { id: "asc" }] }));
   } catch (err) {
     next(err);
   }
@@ -39,7 +46,7 @@ async function criar(req, res, next) {
     const favorito = await prisma.favorito.upsert({
       where: { url: limpa },
       update: {},
-      create: { url: limpa },
+      create: { url: limpa, posicao: await proximaPosicao() },
     });
     res.status(201).json(favorito);
   } catch (err) {
@@ -51,8 +58,9 @@ async function criarLote(req, res, next) {
   try {
     const urls = extrairUrls(req.body);
     if (!urls.length) return res.status(400).json({ erro: "Envie 'urls' com ao menos uma URL válida." });
+    const base = await proximaPosicao();
     const resultado = await prisma.favorito.createMany({
-      data: urls.map((url) => ({ url })),
+      data: urls.map((url, k) => ({ url, posicao: base + k })),
       skipDuplicates: true,
     });
     res.status(201).json({ adicionados: resultado.count });
@@ -93,4 +101,28 @@ async function removerTodos(req, res, next) {
   }
 }
 
-module.exports = { listar, criar, criarLote, remover, removerLote, removerTodos };
+// Salva a ordem personalizada: recebe TODOS os ids, na ordem desejada.
+async function reordenar(req, res, next) {
+  try {
+    const ids = req.body?.ids;
+    const validos = Array.isArray(ids) && ids.every((id) => Number.isInteger(id) && id >= 1 && id <= MAX_ID);
+    if (!validos || new Set(ids).size !== ids.length || ids.length > MAX_ORDEM) {
+      return res.status(400).json({ erro: "Envie 'ids' com números inteiros, sem repetição." });
+    }
+    const [total, existentes] = await Promise.all([
+      prisma.favorito.count(),
+      prisma.favorito.count({ where: { id: { in: ids } } }),
+    ]);
+    if (ids.length !== total || existentes !== total) {
+      return res.status(409).json({ erro: "A lista está desatualizada. Recarregue a página." });
+    }
+    await prisma.$transaction(
+      ids.map((id, k) => prisma.favorito.updateMany({ where: { id }, data: { posicao: k + 1 } }))
+    );
+    res.status(204).end();
+  } catch (err) {
+    next(err);
+  }
+}
+
+module.exports = { listar, criar, criarLote, remover, removerLote, removerTodos, reordenar };

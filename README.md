@@ -2,7 +2,7 @@
 
 Aplicação web para colar várias URLs de imagens ou GIFs e navegar entre elas em um visualizador, com zoom, favoritos salvos em banco de dados e um modo "cadeado" que trava a tela cheia.
 
-**Trabalho de Laboratório de Programação — UNIFACVEST** · Grupo: _Nome 1_ e _Nome 2_
+**Trabalho de Laboratório de Programação — UNIFACVEST** · Grupo: Gabriel R. e Wesley Morch
 
 ## Funcionalidades
 

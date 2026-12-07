@@ -63,6 +63,18 @@ export default function App() {
     return r.adicionados;
   }
 
+  // Atualiza a tela na hora e confirma no servidor; se falhar, volta ao que está salvo.
+  async function reordenar(ids) {
+    const porId = new Map(favoritos.map((f) => [f.id, f]));
+    setFavoritos(ids.map((id) => porId.get(id)).filter(Boolean));
+    try {
+      await api.reordenarFavoritos(ids);
+    } catch (e) {
+      setErro(e.message);
+      await recarregar();
+    }
+  }
+
   return (
     <>
       {erro && (
@@ -94,7 +106,8 @@ export default function App() {
           onDesfavTodas={(urls) => executar(() => api.removerLote(urls))}
           onRemoverFav={(id) => executar(() => api.removerFavorito(id))}
           onLimparFavs={() => executar(() => api.removerTodos())}
-          onAbrirFavoritos={abrirFavoritos}
+          onReordenar={reordenar}
+          onAbrirLista={abrir}
           onVoltar={() => setTela("setup")}
         />
       )}

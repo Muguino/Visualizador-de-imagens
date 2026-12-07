@@ -24,6 +24,7 @@ button:disabled { opacity: .5; cursor: default; }
 .hud { display: flex; gap: 8px; justify-content: center; align-items: center; padding: 10px; background: #0009; flex-wrap: wrap; }
 .hud button { background: #27272a; border-color: #52525b; color: #fff; }
 .hud button.fav { color: var(--acc); }
+.hud button.on { color: var(--acc); border-color: var(--acc); }
 .contador { min-width: 70px; text-align: center; }
 .viewer.locked .hud > :not(.btn-lock) { display: none; }
 .viewer.locked .hud { position: absolute; right: 0; bottom: 0; background: none; padding: 12px; opacity: .25; }
@@ -33,7 +34,16 @@ button:disabled { opacity: .5; cursor: default; }
 .galeria { position: absolute; inset: 0; z-index: 10; background: var(--bg); color: var(--fg); overflow: auto; padding: 16px; }
 .grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; margin-top: 12px; }
 .item { position: relative; aspect-ratio: 1; background: var(--card); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
-.item img { width: 100%; height: 100%; object-fit: cover; cursor: pointer; }
+.item canvas { width: 100%; height: 100%; display: block; cursor: pointer; }
+.item.falhou::after { content: "não carregou"; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; opacity: .6; font-size: .85em; text-align: center; }
+.grade.dnd .item { cursor: grab; }
+.item.drag { opacity: .35; }
+.item.over { outline: 2px solid var(--acc); outline-offset: -2px; }
+.bar { align-items: center; }
+.bar select, .bar input { font: inherit; color: inherit; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+.bar input { flex: 1; min-width: 140px; }
+.info { opacity: .7; }
+.dica { display: block; margin-top: 8px; opacity: .7; }
 .item button { position: absolute; top: 4px; right: 4px; padding: 2px 8px; }
 
 .voltar { position: absolute; inset: 0; z-index: 20; background: #000d; display: flex; align-items: center; justify-content: center; text-align: center; cursor: pointer; }

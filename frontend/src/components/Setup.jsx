@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import BotaoConfirma from "./BotaoConfirma";
 import { ehUrl } from "../utils";
 
 export default function Setup({ favoritos, carregando, usarProxy, setUsarProxy, onAbrir, onAbrirFavoritos, onImportar }) {
@@ -70,6 +71,12 @@ export default function Setup({ favoritos, carregando, usarProxy, setUsarProxy, 
       <div className="row">
         <button onClick={colarBotao}>Colar e pular linha</button>
         <button onClick={abrir}>Abrir visualizador</button>
+        <BotaoConfirma
+          rotulo="Limpar URLs"
+          pergunta="Apagar tudo? Clique de novo"
+          aoConfirmar={() => setTexto("")}
+          disabled={!texto.trim()}
+        />
         <button onClick={onAbrirFavoritos} disabled={carregando}>Favoritos ({favoritos.length})</button>
         <button onClick={exportar}>Exportar favoritos</button>
         <button onClick={() => arquivoRef.current.click()}>Importar favoritos</button>

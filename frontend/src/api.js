@@ -19,3 +19,4 @@ export const adicionarLote = (urls) => requisicao("/lote", { method: "POST", bod
 export const removerFavorito = (id) => requisicao(`/${id}`, { method: "DELETE" });
 export const removerLote = (urls) => requisicao("/lote", { method: "DELETE", body: JSON.stringify({ urls }) });
 export const removerTodos = () => requisicao("", { method: "DELETE" });
+export const reordenarFavoritos = (ids) => requisicao("/ordem", { method: "PUT", body: JSON.stringify({ ids }) });
